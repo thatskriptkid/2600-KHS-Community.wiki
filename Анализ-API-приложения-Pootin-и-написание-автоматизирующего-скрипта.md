@@ -64,3 +64,50 @@
 
 ![](https://github.com/thatskriptkid/2600-KHS-Community/blob/master/Pootin/14-sources.png)
 
+Внутри вызывается метод с модификатором native. Модификатор native означает, что реализация метода находится в библиотеках, написанных на других языках. Чтобы работать с такими библиотеками, используется механизм JNI (Java Native Interface). Это значит, что приложение использует внешнюю библиотеку, которая генерит csrf токен. 
+
+![](https://github.com/thatskriptkid/2600-KHS-Community/blob/master/Pootin/15-sources.png)
+
+Делаем поиск по исходникам по слову 'loadlibrary' или же 'lib', в надежде найти место, где подгружаются какие-нибудь библиотеки.
+
+![](https://github.com/thatskriptkid/2600-KHS-Community/blob/master/Pootin/16-sources.png)
+
+Или же тупо распаковываем apk и смотрим папку lib
+
+![](https://github.com/thatskriptkid/2600-KHS-Community/blob/master/Pootin/18-sources.png)
+
+Открываем библиотеку в IDA, открываем окно Functions (Shift + F3), видим нашу функцию
+
+![](https://github.com/thatskriptkid/2600-KHS-Community/blob/master/Pootin/19-sources.png)
+
+Тело функции
+
+![](https://github.com/thatskriptkid/2600-KHS-Community/blob/master/Pootin/20-sources.png)
+
+После того, как мы получил UNIX timestamp, мы умножаем его на 1000, чтобы получить миллисекундную часть. Поэтому наш timestamp становится длиной 13 символов.
+
+![](https://github.com/thatskriptkid/2600-KHS-Community/blob/master/Pootin/21-IDA.png)
+
+![](https://github.com/thatskriptkid/2600-KHS-Community/blob/master/Pootin/22-IDA.png)
+
+На предыдущем шаге мы соединили timestamp (включая секунды) с "TtaaTTaaRaUaNTTaaTTaab". Затем вызываем метод getMd5() из AppConstants, хэшируем результирующую строку. В итоге получаем 32 байта хэша.
+
+_Длина всей строки с csrf токеном равна 46_
+_Первые 10 символов — время запроса_
+_Последний символ — буква 'а'_
+_Откуда берутся остальные 35 символов?_
+
+Ответ:
+
+* 32 символа — md5 хэш (timestamp + constant string)
+* 3 символа — секунды у timestamp
+
+Итоговый скрипт:
+
+`salt  = r"TTaaTTaaRaUaNTTaaTTaab"`
+
+`def getSalt():`
+`ts = int(time.time()*1000)`
+`h = hashlib.md5()`
+`h.update(b"%d%s" % (ts, salt.encode()))`
+`return "%d%sa" % (ts, h.hexdigest())`
