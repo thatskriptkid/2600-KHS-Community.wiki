@@ -12,7 +12,7 @@
 
 ![](https://github.com/thatskriptkid/2600-KHS-Community/blob/master/Pootin/3-response.png)
 
-В запросе, нам особо интересует следующее:
+В запросе, нас особо интересует следующее:
 
 ![](https://github.com/thatskriptkid/2600-KHS-Community/blob/master/Pootin/4-request%20important%20data.png)
 
