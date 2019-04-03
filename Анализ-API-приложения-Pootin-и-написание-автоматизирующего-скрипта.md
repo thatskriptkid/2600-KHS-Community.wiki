@@ -107,7 +107,11 @@ _Откуда берутся остальные 35 символов?_
 `salt  = r"TTaaTTaaRaUaNTTaaTTaab"`
 
 `def getSalt():`
+
 `ts = int(time.time()*1000)`
+
 `h = hashlib.md5()`
+
 `h.update(b"%d%s" % (ts, salt.encode()))`
+
 `return "%d%sa" % (ts, h.hexdigest())`
