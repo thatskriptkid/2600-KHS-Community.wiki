@@ -2,6 +2,65 @@
 
 Все вы слышали о [GetContact](https://www.getcontact.com/ru/), приложении позволяющем посмотреть, как вы подписаны в телефонной книге у других людей. В свое время оно наделало много шума, например его заблокировали в Казахстане. Сразу же после выхода этого приложения, казахстанские разработчики выпустили свой аналог, под названием [Pootin](https://play.google.com/store/apps/details?id=com.codebusters.ant.getmob&hl=ru), с тем же функционалом, но с более обширной базой данной пользователей. На то время, защита от реверса в Pootin была на уровень выше, чем в GetContact, что немного удивило. Но ничего страшного! 
 
-Анализируя мобильные приложения, мы делаем все по классике, закидываем сертификат burp на эмулятор, и запускаем там приложение. SSL pining отсутствовал, что только нам на руку. Функционал приложения прост - вы вводите номер телефона в поле, вам выдается список имен. Вот так выглядит запрос:
+Анализируя мобильные приложения, мы делаем все по классике, закидываем сертификат burp на эмулятор, и запускаем там приложение. SSL pining отсутствовал, что только нам на руку. Функционал приложения прост - вы вводите номер телефона в поле, вам выдается список имен. 
+
+Вот так выглядит запрос по конкретному номеру телефона:
 
 ![](https://github.com/thatskriptkid/2600-KHS-Community/blob/master/Pootin/2-request.png)
+
+Сервер нам отвечает:
+
+![](https://github.com/thatskriptkid/2600-KHS-Community/blob/master/Pootin/3-response.png)
+
+В запросе, нам особо интересует следующее:
+
+![](https://github.com/thatskriptkid/2600-KHS-Community/blob/master/Pootin/4-request%20important%20data.png)
+
+**AUTH TOKEN** 
+* Константное значение в каждом запросе
+* Скорее всего, приложение его генерирует, при установке, для каждого отдельного девайса
+
+**CSRF TOKEN**
+* Всегда новый
+* Надо понять, как он генерится
+
+Если мы посмотрим внимательней на CSRF токен
+
+![](https://github.com/thatskriptkid/2600-KHS-Community/blob/master/Pootin/6-timestamp.png)
+
+Похоже на unix timestamp, не правда ли?
+
+![](https://github.com/thatskriptkid/2600-KHS-Community/blob/master/Pootin/7-token.png)
+
+Возьмем первые 10 цифр и сконвертируем
+
+![](https://github.com/thatskriptkid/2600-KHS-Community/blob/master/Pootin/7-token%20timestamp.png)
+
+Да, похоже на правду! Если сделать несколько запросов, то можно заметить букву 'a' на конце
+
+![](https://github.com/thatskriptkid/2600-KHS-Community/blob/master/Pootin/8-a%20letter.png)
+
+Итак, что имеем на данный момент?
+* Длина всей строки с csrf токеном равна 46
+* Первые 10 символов — время запроса
+* Последний символ — буква 'а'
+* Откуда берутся остальные 35 символов?
+
+Для этого, обратимся к исходникам. Получить их можно, декомпилировав apk.
+
+![](https://github.com/thatskriptkid/2600-KHS-Community/blob/master/Pootin/10-apk-decompile.png)
+
+Делаем поиск строки 'csrf' по исходникам (да, это total commander)
+
+![](https://github.com/thatskriptkid/2600-KHS-Community/blob/master/Pootin/11-sources.png)
+
+Видим вот такой вот метод _AppConstants.INSTANCE.getCsrfToken()_
+
+![](https://github.com/thatskriptkid/2600-KHS-Community/blob/master/Pootin/12-sources.png)
+
+![](https://github.com/thatskriptkid/2600-KHS-Community/blob/master/Pootin/13-sources.png)
+
+Откроем же наконец исходник AppConstant
+
+![](https://github.com/thatskriptkid/2600-KHS-Community/blob/master/Pootin/14-sources.png)
+
