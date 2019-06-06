@@ -1,5 +1,5 @@
 Здесь материалы с презентаций, которые я представлял на [2600-Qazaqstan](https://2600.kz/) и [KHS-Community](https://t.me/khscommunity) (казахстанские мероприятия по ИБ)
-
+![](https://github.com/thatskriptkid/2600-KHS-Community/blob/master/khs-community-official-logo.png)
 ### 1) Собираем базу водителей InDriver
 Как, ничего не взламывая, достать данные водителей такси приложения [InDriver](https://indriver.com/index.html). Впервые я про это рассказал на 2600 (7.12.2018), и повторно на KHS Community в Караганде (27.03.2019). Публикую, так как InDriver поменял API и теперь этот функционал недоступен.
 
