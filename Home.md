@@ -1,3 +1,5 @@
+This wiki not supported! Please go to https://www.orderofsixangles.com
+
 Здесь материалы с презентаций, которые я представлял на [2600-Qazaqstan](https://2600.kz/) и [KHS-Community](https://t.me/khscommunity) (казахстанские мероприятия по ИБ)
 ### 1) Собираем базу водителей InDriver
 Как, ничего не взламывая, достать данные водителей такси приложения [InDriver](https://indriver.com/index.html). Впервые я про это рассказал на 2600 (7.12.2018), и повторно на KHS Community в Караганде (27.03.2019). Публикую, так как InDriver поменял API и теперь этот функционал недоступен.
